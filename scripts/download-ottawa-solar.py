@@ -29,7 +29,7 @@ def horizons_url(start, end):
         "SITE_COORD": f"{LONGITUDE},{LATITUDE},0",
         "START_TIME": start.strftime("%Y-%m-%d %H:%M:%S"),
         "STOP_TIME": end.strftime("%Y-%m-%d %H:%M:%S"),
-        "STEP_SIZE": "1m",
+        "STEP_SIZE": "86400",
         "QUANTITIES": "4,42",
         "APPARENT": "AIRLESS",
         "ANG_FORMAT": "HMS",
@@ -61,17 +61,17 @@ def parse_positions(payload, start):
     positions = []
     for index, row in enumerate(csv.reader(table.strip().splitlines(), skipinitialspace=True)):
         timestamp, _, _, azimuth, elevation, hour_angle, *_ = row
-        expected = start + timedelta(minutes=index)
-        if timestamp != expected.strftime("%Y-%b-%d %H:%M:%S"):
+        expected = start + timedelta(seconds=index)
+        if timestamp.removesuffix(".000") != expected.strftime("%Y-%b-%d %H:%M:%S"):
             raise ValueError(f"Unexpected Horizons timestamp: {timestamp}")
         positions.append({
-            "time": clock(index * 60),
+            "time": clock(index),
             "azimuth": float(azimuth),
             "elevation": float(elevation),
             "hourAngle": round(hours_to_degrees(hour_angle), 6),
         })
-    if len(positions) != 1441:
-        raise ValueError("Expected 1,440 minutes plus the following midnight")
+    if len(positions) != 86401:
+        raise ValueError("Expected 86,400 seconds plus the following midnight")
     return positions
 
 
@@ -82,7 +82,7 @@ def daylight_bounds(positions):
         high = after["elevation"]
         if (low < HORIZON) != (high < HORIZON):
             fraction = (HORIZON - low) / (high - low)
-            crossings.append((round((index + fraction) * 60), high > low))
+            crossings.append((round(index + fraction), high > low))
     if [rising for _, rising in crossings] != [True, False]:
         raise ValueError("Expected one sunrise followed by one sunset")
     return crossings[0][0], crossings[1][0]
@@ -96,7 +96,7 @@ def download(day):
         raise ValueError("This export format requires a 24-hour local day")
 
     url = horizons_url(start, end)
-    with urlopen(url, timeout=30) as response:
+    with urlopen(url, timeout=120) as response:
         positions = parse_positions(json.load(response), start)
     sunrise, sunset = daylight_bounds(positions)
     return {
@@ -107,7 +107,7 @@ def download(day):
         "source": "NASA JPL Horizons (DE441)",
         "sourceUrl": url,
         "coordinates": {"latitude": LATITUDE, "longitude": LONGITUDE, "heightKm": 0},
-        "sampleIntervalSeconds": 60,
+        "sampleIntervalSeconds": 1,
         "sunrise": clock(sunrise),
         "sunset": clock(sunset),
         "hours": [

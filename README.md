@@ -1,6 +1,6 @@
 # miqat
 
-Miqat is an Arabic and English solar clock. It loads one [NASA JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) ephemeris for Ottawa on December 6, 2026 and displays solar elevation, azimuth, and local apparent hour angle to two decimal places. The browser interpolates between the stored minute samples and refreshes the Sun's position every second.
+Miqat is an Arabic and English solar clock. It loads one [NASA JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) ephemeris for Ottawa on December 6, 2026 and displays solar elevation, azimuth, and local apparent hour angle to two decimal places. The dataset contains 86,401 one-second samples including the following midnight. Each dashboard tick reads the corresponding JPL position.
 
 The dashboard follows Ottawa local time on the dataset date. Select any of the twelve seasonal hours to explore the day. On other dates, the dashboard opens the saved trajectory in preview mode, where Play advances from the selected time at real-time speed.
 
