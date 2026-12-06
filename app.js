@@ -65,7 +65,15 @@ function prepare(dataset) {
     year: 'numeric', month: '2-digit', day: '2-digit',
     hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
   });
-  return { date: dataset.date, sunrise, sunset, positions, hours, clock };
+  const prayers = (dataset.prayers ?? []).filter(row => prayerNames.includes(row?.name) && validTime(row.time))
+    .map(row => ({ name: row.name, at: seconds(row.time), time: row.time })).sort((a,b) => a.at - b.at);
+  const fajr = dataset.nextDayPrayers?.find(row => row.name === 'الفجر' && validTime(row.time));
+  const tomorrow = new Date(dataset.date + 'T00:00:00Z');
+  tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
+  const nextFajr = fajr && dataset.nextDayDate === tomorrow.toISOString().slice(0,10)
+    ? {name: 'الفجر', time: fajr.time, at: 86400 + seconds(fajr.time)} : null;
+  return { date: dataset.date, city: dataset.city, names: dataset.hours.map(row => row.name),
+    sunrise, sunset, positions, hours, clock, prayers, nextFajr };
 }
 
 function localTime() {
@@ -106,43 +114,61 @@ function positionAt(time) {
   };
 }
 
-function plotX(time) {
-  return 14 + 572 * (time - data.sunrise) / (data.sunset - data.sunrise);
+const prayerNames = ['الفجر','الظهر','العصر','المغرب','العشاء'];
+const prayerIcons = ['☾','☀','◐','◒','☽'];
+
+function arcPoint(progress, radius = 212) {
+  const angle = Math.PI * (1 - progress);
+  return [260 + radius * Math.cos(angle), 230 - radius * Math.sin(angle)];
 }
 
-function plotY(elevation) {
-  const fraction = (elevation - data.plotMinimum) / (data.plotPeak - data.plotMinimum);
-  return 140 - 118 * Math.max(0, fraction);
+function svg(tag, attrs, label = '') {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [key,value] of Object.entries(attrs)) node.setAttribute(key,value);
+  node.textContent = label;
+  return node;
 }
 
 function drawDay() {
-  const { sunrise, sunset, positions, hours } = data;
-  const daylight = positions.filter(row => row.at > sunrise && row.at < sunset);
-  const risePosition = positionAt(sunrise);
-  const setPosition = positionAt(sunset);
-  daylight.unshift({ ...risePosition, at: sunrise });
-  daylight.push({ ...setPosition, at: sunset });
-  data.plotMinimum = Math.min(risePosition.elevation, setPosition.elevation);
-  data.plotPeak = daylight.reduce((peak, row) => Math.max(peak, row.elevation), data.plotMinimum + 1);
-  const path = daylight.map((row, index) =>
-    `${index ? 'L' : 'M'}${plotX(row.at)} ${plotY(row.elevation)}`).join(' ');
-  $('trail').setAttribute('d', path);
-  $('area').setAttribute('d', `${path}V140H14Z`);
-
-  $('marks').replaceChildren(...[...hours, sunset].map(start => {
-    const mark = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-    mark.setAttribute('cx', plotX(start));
-    mark.setAttribute('cy', 140);
-    mark.setAttribute('r', 2);
-    mark.setAttribute('fill', '#ae894d');
-    return mark;
-  }));
-
+  const {sunrise,sunset,hours} = data;
+  hours.forEach((start,index) => {
+    const group = svg('g',{});
+    const first = arcPoint((index + .05)/12);
+    const last = arcPoint((index + .95)/12);
+    const [x,y] = arcPoint((index + .5)/12,190);
+    group.append(svg('path',{d:'M'+first+' A212 212 0 0 1 '+last}),svg('text',{x,y},index+1));
+    $('sectors').append(group);
+  });
+  for (const prayer of data.prayers) {
+    if (!['الظهر','العصر','المغرب'].includes(prayer.name) || prayer.at < sunrise || prayer.at > sunset) continue;
+    const progress = (prayer.at - sunrise)/(sunset - sunrise);
+    const [cx,cy] = arcPoint(progress);
+    const [x,y] = arcPoint(progress,157);
+    $('events').append(svg('circle',{cx,cy,r:4}),svg('text',{x,y},prayer.name));
+  }
+  prayerNames.forEach((name,index) => {
+    const row = document.createElement('li');
+    row.className = 'row';
+    const icon = document.createElement('i');
+    icon.setAttribute('aria-hidden','true');
+    icon.textContent = prayerIcons[index];
+    const badge = document.createElement('small');
+    const value = document.createElement('bdi');
+    value.textContent = data.prayers.find(prayer => prayer.name === name)?.time ?? '—';
+    row.append(icon,name,badge,value);
+    $('schedule').append(row);
+  });
   $('hours').replaceChildren(...hours.map((start, index) => {
     const button = document.createElement('button');
     button.type = 'button';
-    button.textContent = index + 1;
-    button.setAttribute('aria-label', `الساعة ${ordinals[index]} · Hour ${index + 1}`);
+    const number = document.createElement('em');
+    number.textContent = index + 1;
+    const name = document.createElement('b');
+    name.textContent = data.names[index];
+    const interval = document.createElement('small');
+    interval.textContent = formatClock(start).slice(0,5)+' – '+formatClock(hours[index+1] ?? sunset).slice(0,5);
+    button.append(number,name,interval);
+    button.setAttribute('aria-label', `${data.names[index]} · Hour ${index + 1}`);
     button.title = formatClock(start);
     button.onclick = () => {
       previewTime = start;
@@ -164,7 +190,7 @@ function drawDay() {
 
 function setBilingual(id, english, arabic) {
   const element = $(id);
-  const label = `${english} · ${arabic}`;
+  const label = `${arabic} · ${english}`;
   if (element.textContent === label) return;
   const first = document.createElement('span');
   first.lang = 'en';
@@ -172,7 +198,7 @@ function setBilingual(id, english, arabic) {
   const second = document.createElement('span');
   second.dir = 'rtl';
   second.textContent = arabic;
-  element.replaceChildren(first, ' · ', second);
+  element.replaceChildren(second, ' · ', first);
 }
 
 function replayTime() {
@@ -203,13 +229,15 @@ function render() {
   const daylight = time >= data.sunrise && time < data.sunset;
   const hour = daylight ? data.hours.findIndex((start, index) =>
     start <= time && time < (data.hours[index + 1] ?? data.sunset)) : -1;
-  $('season-ar').textContent = hour >= 0 ? `الساعة ${ordinals[hour]}`
-    : time < data.sunrise ? 'قبل الشروق' : 'بعد الغروب';
-  $('season-en').textContent = hour >= 0 ? `Hour ${hour + 1} of ${data.hours.length}`
-    : time < data.sunrise ? 'Before sunrise' : 'After sunset';
-  Array.from($('hours').children).forEach((button, index) => {
-    button.setAttribute('aria-pressed', String(index === hour));
+  $('season-ar').textContent = daylight ? 'وقت '+data.names[hour] : 'الليل';
+  $('detail').textContent = daylight ? 'الساعة '+ordinals[hour]+' من ساعات النهار الاثنتي عشرة' : 'الشمس تحت الأفق';
+  $('range').textContent = daylight ? formatClock(data.hours[hour])+' — '+formatClock(data.hours[hour+1] ?? data.sunset) : '';
+  Array.from($('hours').children).forEach((button,index) => {
+    button.setAttribute('aria-pressed',String(index === hour));
+    $('sectors').children[index].setAttribute('class', index === hour ? 'active' :
+      time >= (data.hours[index+1] ?? data.sunset) ? 'elapsed' : '');
   });
+  renderPrayers(time);
 
   const position = positionAt(time);
   $('elevation').textContent = position ? formatAngle(position.elevation) : '—';
@@ -223,24 +251,55 @@ function render() {
     else if (change < 0) setBilingual('trend', '↓ Falling', 'هبوط');
     else setBilingual('trend', 'Steady', 'ثابت');
   }
+  $('meridian').textContent = !position ? '—' : position.hourAngle < 0 ? 'قبل الزوال' : position.hourAngle > 0 ? 'بعد الزوال' : 'عند الزوال';
   $('trend').hidden = !position;
 
   $('trajectory').toggleAttribute('data-playing', live || replaying);
   const marker = $('sun');
-  const showMarker = position && time >= data.sunrise && time <= data.sunset;
+  const showMarker = daylight;
   marker.setAttribute('visibility', showMarker ? 'visible' : 'hidden');
   if (showMarker) {
-    marker.style.transform = `translate(${plotX(time)}px, ${plotY(position.elevation)}px)`;
+    const [x,y] = arcPoint((time-data.sunrise)/(data.sunset-data.sunrise));
+    marker.style.transform = `translate(${x}px, ${y}px)`;
   }
 }
+
+function renderPrayers(time) {
+  const next = data.prayers.find(row => row.at > time) ?? data.nextFajr;
+  const current = data.prayers.find(row => row.at === time);
+  $('next').textContent = next ? 'صلاة '+next.name : 'المواقيت غير متاحة';
+  $('when').textContent = next ? next.time : '';
+  $('countdown').textContent = next ? formatClock(next.at-time) : '';
+  $('prayer-note').textContent = current ? 'حان وقت صلاة '+current.name :
+    next ? (next.at-time <= 300 ? 'اقترب وقت صلاة '+next.name : 'الوقت المتبقي') :
+    data.prayers.length ? 'موعد الفجر التالي غير متاح' : 'لا تتوفر مواقيت صلاة لهذا اليوم.';
+  Array.from($('schedule').children).forEach((row,index) => {
+    const prayer = data.prayers.find(entry => entry.name === prayerNames[index]);
+    const upcoming = Boolean(prayer && prayer === next);
+    row.classList.toggle('upcoming',upcoming);
+    row.querySelector('small').textContent = upcoming ? 'القادمة' : prayer && prayer.at <= time ? '✓' : '';
+  });
+}
+
+$('settings').onclick = () => $('options').showModal();
+$('show-azimuth').onchange = event => { $('extra').hidden = !event.target.checked; };
+$('fullscreen').hidden = !document.fullscreenEnabled;
+$('fullscreen').onclick = async () => {
+  if (document.fullscreenElement) await document.exitFullscreen();
+  else await document.documentElement.requestFullscreen();
+};
+document.addEventListener('fullscreenchange', () => {
+  $('fullscreen').setAttribute('aria-label',document.fullscreenElement ? 'إنهاء ملء الشاشة' : 'ملء الشاشة');
+});
 
 async function loadDay() {
   const response = await fetch('./data/solar.json');
   if (!response.ok) throw Error(`HTTP ${response.status}`);
   data = prepare(await response.json());
+  $('city').textContent = data.city;
   $('date').dateTime = data.date;
-  $('date').textContent = new Intl.DateTimeFormat('en-CA', {
-    month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC',
+  $('date').textContent = new Intl.DateTimeFormat('ar-EG', {
+    weekday:'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC',
   }).format(new Date(`${data.date}T00:00:00Z`));
   drawDay();
   render();

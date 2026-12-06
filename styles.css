@@ -1,223 +1,44 @@
 :root {
-  color-scheme: dark;
-  font-family: "DM Sans", system-ui, sans-serif;
-  background: #131817;
-  color: #f5edde;
-  --muted: #b7b8ac;
-  --amber: #f3c47e;
-  --line: #3d4139;
-  --panel: #1b201e;
+ --bg-primary:#0B2028; --bg-card:#17323C; --bg-card-secondary:#142C35; --bg-prayer:#173A3A;
+ --gold-primary:#E1C184; --gold-bright:#F0D08A; --gold-active:#DABB79; --green-prayer:#A9D8BE;
+ --text-primary:#EDF2F0; --text-secondary:#B9CCCB; --text-muted:#829DA3; --border:#304650;
+ --radius-card:16px; --radius-small:8px; color-scheme:dark;
+ font:16px/1.5 "Noto Sans Arabic","IBM Plex Sans Arabic",Tahoma,system-ui,sans-serif;
+ background:var(--bg-primary);color:var(--text-primary);font-variant-numeric:tabular-nums;
 }
-
-* { box-sizing: border-box; }
-[hidden] { display: none !important; }
-body { margin: 0; }
-h1, h2, p, dl, dd { margin: 0; }
-button { font: inherit; }
-button:focus-visible, a:focus-visible {
-  outline: 2px solid var(--amber);
-  outline-offset: 4px;
-}
-
-main {
-  width: min(100% - 48px, 960px);
-  margin: 0 auto;
-  padding: 38px 0 24px;
-}
-
-.masthead {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 16px;
-  padding-bottom: 22px;
-  margin-bottom: 22px;
-  border-bottom: 1px solid var(--line);
-}
-
-.masthead h1 {
-  color: var(--amber);
-  font-family: "Baskervville", Georgia, serif;
-  font-size: clamp(2.7rem, 6vw, 4rem);
-  font-weight: 600;
-  line-height: 1.08;
-  text-align: left;
-}
-
-.wordmark {
-  margin-top: 8px;
-  font-size: .69rem;
-  font-weight: 650;
-  letter-spacing: .16em;
-}
-
-.wordmark span { color: var(--amber); }
-.location { text-align: right; font-size: .88rem; }
-.location [dir="rtl"], .location time { color: var(--muted); }
-.location time { display: block; margin-top: 4px; font-size: .78rem; }
-.load-status { color: var(--muted); padding: 12px 0; }
-
-.metrics {
-  display: grid;
-  grid-template-columns: 1.18fr 1fr 1fr;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.metric, .season {
-  min-width: 0;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: 22px;
-}
-
-.metric-elevation {
-  background: linear-gradient(145deg, #2e2a20, #1f241f 78%);
-  border-color: #5c4e36;
-}
-
-.metric h2, .label {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 9px;
-  color: var(--muted);
-  font-size: .82rem;
-  font-weight: 500;
-}
-
-.metric h2 [dir="rtl"], .label [dir="rtl"] { color: #d4c9b4; }
-
-.reading, .clock time, .day dd {
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.reading {
-  margin-top: 9px;
-  font-size: clamp(1.9rem, 4vw, 3.2rem);
-  font-weight: 550;
-  line-height: 1.1;
-  letter-spacing: -.045em;
-}
-
-.metric-elevation .reading { color: var(--amber); }
-.trend { margin-top: 7px; color: var(--amber); font-size: .82rem; }
-
-.season { padding: 21px 23px 19px; }
-
-.season-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: start;
-  gap: 12px;
-}
-
-.season-name {
-  width: fit-content;
-  margin-top: 6px;
-  font-size: clamp(1.35rem, 3.4vw, 2.2rem);
-  font-weight: 650;
-}
-
-.season-detail { margin-top: 3px; color: var(--muted); font-size: .86rem; }
-.clock { flex-shrink: 0; text-align: right; }
-.clock-mode { color: var(--muted); font-size: .76rem; }
-.clock time { display: block; margin-top: 3px; font-size: 1.38rem; }
-.clock-controls { display: grid; justify-items: end; }
-.clock button {
-  margin-top: 6px;
-  border: none;
-  padding: 4px 0 4px 6px;
-  color: var(--amber);
-  background: transparent;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  font-size: .76rem;
-  cursor: pointer;
-}
-
-.trajectory {
-  display: block;
-  width: 100%;
-  height: auto;
-  margin: 10px 0 2px;
-  overflow: visible;
-}
-
-.trajectory[data-playing] #sun { transition: transform .9s linear; }
-
-.hours {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 5px;
-}
-
-.hours button {
-  min-height: 42px;
-  padding: 0;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: #202623;
-  color: #dedbd0;
-  font-size: .84rem;
-  font-variant-numeric: tabular-nums;
-  cursor: pointer;
-}
-
-.hours button:hover { border-color: #826b46; }
-.hours button[aria-pressed="true"] {
-  background: var(--amber);
-  border-color: var(--amber);
-  color: #262017;
-  font-weight: 700;
-}
-
-.day {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: 16px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
-  text-align: center;
-}
-
-.day > div + div { border-left: 1px solid var(--line); }
-.day dt { color: var(--muted); font-size: .76rem; }
-.day dt span { display: block; margin-bottom: 3px; }
-.day dt [dir="rtl"] { color: #dedbd0; font-size: .87rem; }
-.day dd { margin-top: 5px; color: var(--amber); font-size: 1.24rem; font-weight: 600; }
-
-footer {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 14px;
-  color: var(--muted);
-  font-size: .75rem;
-}
-
-footer a { color: inherit; text-underline-offset: 3px; }
-
-@media (max-width: 580px) {
-  main { width: calc(100% - 32px); padding-top: 24px; }
-  .masthead { padding-bottom: 17px; margin-bottom: 14px; }
-  .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
-  .metric, .season { padding: 15px; }
-  .metric-elevation {
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: baseline;
-    column-gap: 10px;
-  }
-  .metric-elevation h2 { grid-column: 1 / -1; }
-  .metric-elevation .reading { font-size: 2.7rem; }
-  .hours { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .hours button { min-height: 44px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .trajectory[data-playing] #sun { transition: none; }
+*{box-sizing:border-box} [hidden]{display:none!important} body,h1,h2,p,ul{margin:0}
+main{max-width:1240px;margin:auto;padding:0 clamp(14px,3vw,42px) 20px}
+header,.brand,nav,footer,.eyebrow,.row{display:flex;align-items:center;gap:12px}
+header,footer,.eyebrow{justify-content:space-between}header{padding:18px 0;border-bottom:1px solid var(--border);margin-bottom:18px}
+.brand b{font-size:34px;color:var(--gold-primary)}.brand strong{font-size:30px}.brand span,small,#date,footer,.summary,#detail{color:var(--text-secondary)}
+button,dialog{font:inherit;color:inherit;background:var(--bg-card-secondary);border:1px solid var(--border);border-radius:var(--radius-small)}
+button{cursor:pointer;padding:5px 12px}nav button{width:44px;height:44px;font-size:22px}button:focus-visible,a:focus-visible{outline:2px solid var(--gold-bright)}
+dialog{padding:24px}dialog form{display:grid;gap:18px}dialog::backdrop{background:#001016aa}
+#dashboard{display:grid;gap:12px;align-items:start}.card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-card);padding:clamp(14px,2vw,24px)}
+.eyebrow{color:var(--gold-primary);font-size:.83rem}.eyebrow span{font:10px system-ui;letter-spacing:.18em;color:var(--text-muted)}
+h2{font-size:1.16rem}.civil h2,.prayer h2{margin:8px 0}.digits,.metrics strong,.summary b,#range,#when,#hours small{direction:ltr;unicode-bidi:isolate}
+.digits{display:block;font:550 clamp(2rem,3.5vw,3.5rem)/1.25 system-ui;font-variant-numeric:tabular-nums;text-align:right}
+hr{border:none;border-top:1px solid var(--border);margin:14px 0}.dial{text-align:center;background:linear-gradient(155deg,var(--bg-card),var(--bg-card-secondary))}
+h1{font-size:clamp(2rem,4vw,3.4rem);line-height:1.3;color:var(--gold-bright);margin:8px 0}
+#range{font-size:.85rem;color:var(--gold-primary)}#trajectory{display:block;width:100%;max-height:300px;margin:4px auto 0}
+#sectors path{fill:none;stroke:#405b66;stroke-width:8}#sectors .elapsed path{stroke:#96805c}#sectors .active path{stroke:var(--gold-bright)}
+#sectors text{fill:var(--text-secondary);font:14px system-ui;text-anchor:middle}#sectors .active text{fill:var(--gold-bright);font-weight:700}
+#events text{fill:var(--green-prayer);font:12px Tahoma;text-anchor:middle}#events circle{fill:var(--green-prayer)}
+#trajectory[data-playing] #sun{transition:transform .85s linear}.summary,.metrics,#hours{display:grid;gap:8px}.summary{grid-template-columns:repeat(3,1fr);direction:ltr;text-align:center;font-size:.85rem}
+.summary b,.metrics strong{display:block;color:var(--gold-bright);font-size:1.2rem}.metrics{grid-template-columns:1fr 1fr}.metrics strong{font-size:clamp(1.5rem,3vw,2.35rem);text-align:right}.metrics article{min-width:0}.metrics aside{grid-column:1/-1}
+.prayer{background:var(--bg-prayer);border-color:#355650}.prayer h2,.prayer .eyebrow,#countdown,.upcoming{color:var(--green-prayer)}
+.prayer p{color:var(--text-secondary);font-size:.9rem}.schedule ul{list-style:none;padding:0}.row{border-bottom:1px solid var(--border);padding:10px 0}.row:last-child{border:0}.row bdi{margin-inline-start:auto}.row i{color:var(--text-muted);font-style:normal}
+#hours{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:8px}#hours button{text-align:right;padding:8px;background:var(--bg-card-secondary)}
+#hours b{font-size:1rem}#hours em{font:12px system-ui;color:var(--gold-primary);margin-inline-end:6px}#hours small{display:block;font-size:.72rem;text-align:right}
+#hours button[aria-pressed=true]{border-color:var(--gold-active);background:#35403b}footer{border-top:1px solid var(--border);margin-top:18px;padding-top:12px;font-size:.8rem;flex-wrap:wrap}a{color:var(--text-secondary)}
+@media(min-width:800px){#dashboard{grid-template-columns:minmax(230px,.8fr) minmax(0,1.65fr);grid-template-areas:"civil dial" "prayer dial" "schedule metrics" "schedule hours"}
+.civil{grid-area:civil}.dial{grid-area:dial}.metrics{grid-area:metrics}.prayer{grid-area:prayer}.schedule{grid-area:schedule}.seasonal{grid-area:hours}#hours{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:799px){.civil{display:grid;grid-template-columns:1fr auto;align-items:center}.civil hr{display:none}.civil #clock{grid-column:2;grid-row:1/3}.civil h2{grid-column:1}.civil small{grid-column:2;grid-row:3}.civil #date{grid-column:1;grid-row:3}}
+@media(display-mode:fullscreen),(min-width:1500px){main{max-width:1600px}.digits{font-size:clamp(2.4rem,4vw,5rem)}}
+:fullscreen #trajectory{max-height:33vh}:fullscreen header{margin-bottom:8px;padding:6px 0}:fullscreen .card{padding:12px 18px}:fullscreen footer,:fullscreen #settings{display:none}
+@media(prefers-reduced-motion:reduce){#trajectory[data-playing] #sun{transition:none}}
+@media(max-width:420px){
+ header,.brand,nav{gap:6px}.brand span{font-size:.76rem}.brand strong{font-size:25px}.brand b{font-size:25px}
+ .civil{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.civil .digits{font-size:1.6rem}
+ #hours small{font-size:.64rem}.card{min-width:0}.row{gap:7px}
 }

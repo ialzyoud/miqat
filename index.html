@@ -1,113 +1,28 @@
 <!doctype html>
-<html lang="ar">
+<html lang="ar" dir="rtl">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#131817">
-  <title>الميقات · Miqat Solar Clock</title>
-  <link rel="stylesheet" href="styles.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B2028"><title>الميقات · الساعة الشمسية</title>
+<link rel="stylesheet" href="styles.css">
 </head>
-<body>
-  <main>
-    <header class="masthead">
-      <div>
-        <h1 dir="rtl">الميقات</h1>
-        <p class="wordmark" lang="en">MIQAT <span>·</span> SOLAR CLOCK</p>
-      </div>
-      <div class="location">
-        <p lang="en">Ottawa, Canada</p>
-        <p dir="rtl">أوتاوا، كندا</p>
-        <time id="date" lang="en"></time>
-      </div>
-    </header>
-
-    <p class="load-status" id="load-status" role="status">
-      جارٍ تحميل البيانات <span lang="en">· Loading solar data</span>
-    </p>
-
-    <div class="dashboard" id="dashboard" hidden>
-      <section class="metrics" aria-label="موقع الشمس · Solar position">
-        <article class="metric metric-elevation">
-          <h2><span lang="en">Solar elevation</span> <span dir="rtl">ارتفاع الشمس</span></h2>
-          <p class="reading" id="elevation">—</p>
-          <p class="trend" id="trend"></p>
-        </article>
-        <article class="metric">
-          <h2><span lang="en">Azimuth</span> <span dir="rtl">السمت</span></h2>
-          <p class="reading" id="azimuth">—</p>
-        </article>
-        <article class="metric">
-          <h2><span lang="en">Hour angle</span> <span dir="rtl">زاوية الساعة</span></h2>
-          <p class="reading" id="angle">—</p>
-        </article>
-      </section>
-
-      <section class="season" aria-labelledby="season-title">
-        <div class="season-header">
-          <div>
-            <h2 class="label" id="season-title">
-              <span lang="en">Seasonal hour</span> <span dir="rtl">الساعة الزمانية</span>
-            </h2>
-            <p id="season-ar" class="season-name" dir="rtl">—</p>
-            <p id="season-en" class="season-detail" lang="en">—</p>
-          </div>
-          <div class="clock">
-            <p class="clock-mode" id="mode" role="status"></p>
-            <time id="clock" lang="en">—</time>
-            <div class="clock-controls">
-              <button id="replay" type="button" hidden>
-                <span lang="en">Play</span> <span dir="rtl">تشغيل</span>
-              </button>
-              <button id="live" type="button" hidden>
-                <span lang="en">Return to now</span> <span dir="rtl">الوقت الحالي</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <svg class="trajectory" id="trajectory" viewBox="0 0 600 158"
-             role="img" aria-label="مسار الشمس بين الشروق والغروب · Sun path from sunrise to sunset">
-          <defs>
-            <linearGradient id="daylight-fill" x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0%" stop-color="#efb859" stop-opacity=".16"/>
-              <stop offset="100%" stop-color="#efb859" stop-opacity="0"/>
-            </linearGradient>
-          </defs>
-          <path id="area" fill="url(#daylight-fill)"/>
-          <path d="M14 140H586" stroke="#555347" stroke-width="1"/>
-          <path id="trail" fill="none" stroke="#ae894d" stroke-width="1.5"/>
-          <g id="marks"></g>
-          <g id="sun" visibility="hidden">
-            <circle r="17" fill="#f6bf64" opacity=".16"/>
-            <circle r="10" fill="#f6bf64" opacity=".28"/>
-            <circle r="6" fill="#ffda95"/>
-          </g>
-        </svg>
-
-        <div class="hours" id="hours" role="group" aria-label="استعراض ساعات النهار · Preview daylight hours"></div>
-
-        <dl class="day">
-          <div>
-            <dt><span dir="rtl">الشروق</span> <span lang="en">Sunrise</span></dt>
-            <dd><time id="sunrise">—</time></dd>
-          </div>
-          <div>
-            <dt><span dir="rtl">طول الساعة</span> <span lang="en">Hour length</span></dt>
-            <dd id="duration" lang="en">—</dd>
-          </div>
-          <div>
-            <dt><span dir="rtl">الغروب</span> <span lang="en">Sunset</span></dt>
-            <dd><time id="sunset">—</time></dd>
-          </div>
-        </dl>
-      </section>
-
-      <footer>
-        <span dir="rtl">مصدر البيانات</span>
-        <a id="source" lang="en" href="https://ssd.jpl.nasa.gov/horizons/">NASA JPL Horizons</a>
-      </footer>
-    </div>
-  </main>
-  <script type="module" src="app.js"></script>
-</body>
-</html>
+<body><main>
+<header><div class="brand"><b aria-hidden="true">◒</b><strong>الميقات</strong><span>الساعة الشمسية</span></div>
+<nav aria-label="أدوات العرض"><button id="settings" aria-label="إعدادات العرض" title="إعدادات العرض">⚙</button><button id="fullscreen" aria-label="ملء الشاشة" title="ملء الشاشة">⛶</button></nav></header>
+<dialog id="options"><form method="dialog"><h2>إعدادات العرض</h2><label><input id="show-azimuth" type="checkbox"> عرض السمت الشمسي</label><button>تم</button></form></dialog>
+<p id="load-status" role="status">جارٍ تحميل البيانات…</p>
+<div id="dashboard" hidden>
+<section class="civil card"><div class="eyebrow">الموقع والتوقيت المحلي</div><h2 id="city"></h2><time id="date"></time><hr><small id="mode"></small><time id="clock" class="digits"></time><div><button id="replay" hidden></button> <button id="live" hidden>العودة إلى الوقت الحالي</button></div></section>
+<section class="dial card"><div class="eyebrow">ساعة النهار <span lang="en">DAYLIGHT CLOCK</span></div>
+<h1 id="season-ar"></h1><p id="detail"></p><bdi id="range"></bdi>
+<svg id="trajectory" viewBox="0 0 520 258" role="img" aria-label="تقدّم النهار بين الشروق والغروب" direction="ltr">
+<path d="M48 230 A212 212 0 0 1 472 230 Z" fill="url(#light)"/>
+<defs><linearGradient id="light" x2="0" y2="1"><stop stop-color="#E1C184" stop-opacity=".09"/><stop offset="1" stop-color="#E1C184" stop-opacity="0"/></linearGradient></defs>
+<path d="M48 230H472" stroke="#49616a"/><g id="sectors"></g><g id="events"></g>
+<g id="sun"><circle r="13" fill="#f0d08a" opacity=".2"/><circle r="6" fill="#ffe0a0"/></g></svg>
+<div class="summary"><div>الشروق<b id="sunrise"></b></div><div>طول الساعة<b id="duration"></b></div><div>الغروب<b id="sunset"></b></div></div></section>
+<section class="metrics"><article class="card">زاوية الساعة الشمسية<strong id="angle"></strong><small id="meridian"></small></article><article class="card">ارتفاع الشمس<strong id="elevation"></strong><small id="trend"></small></article><aside id="extra" hidden>السمت الشمسي <bdi id="azimuth"></bdi></aside></section>
+<section class="prayer card"><div class="eyebrow">الصلاة القادمة</div><h2 id="next"></h2><bdi id="when"></bdi><p id="prayer-note"></p><strong class="digits" id="countdown"></strong></section>
+<section class="schedule card"><h2>مواقيت الصلاة</h2><ul id="schedule"></ul></section>
+<section class="seasonal"><h2>ساعات النهار</h2><div id="hours"></div></section>
+</div><footer>تابع حركة الشمس، واعرف وقتك، واستعد لصلاتك. <a href="https://ssd.jpl.nasa.gov/horizons/">NASA JPL Horizons</a></footer>
+</main><script type="module" src="app.js"></script></body></html>
