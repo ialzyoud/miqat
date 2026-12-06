@@ -1,0 +1,148 @@
+{
+  "city": "أوتاوا، كندا",
+  "date": "2026-12-06",
+  "timezone": "America/Toronto",
+  "demo": true,
+  "source": "Illustrative fixture only — not astronomical or prayer-time observations",
+  "sunrise": "07:27",
+  "sunset": "16:19",
+  "hours": [
+    {
+      "name": "الشروق",
+      "start": "07:27"
+    },
+    {
+      "name": "البكور",
+      "start": "08:11"
+    },
+    {
+      "name": "الغدوة",
+      "start": "08:56"
+    },
+    {
+      "name": "الضحى",
+      "start": "09:40"
+    },
+    {
+      "name": "الهاجرة",
+      "start": "10:24"
+    },
+    {
+      "name": "الظهيرة",
+      "start": "11:09"
+    },
+    {
+      "name": "الرواح",
+      "start": "11:53"
+    },
+    {
+      "name": "العصر",
+      "start": "12:37"
+    },
+    {
+      "name": "القصر",
+      "start": "13:22"
+    },
+    {
+      "name": "الأصيل",
+      "start": "14:06"
+    },
+    {
+      "name": "العشي",
+      "start": "14:50"
+    },
+    {
+      "name": "الغروب",
+      "start": "15:35"
+    }
+  ],
+  "prayers": [
+    {
+      "name": "الفجر",
+      "time": "05:50"
+    },
+    {
+      "name": "الظهر",
+      "time": "11:54"
+    },
+    {
+      "name": "العصر",
+      "time": "13:55"
+    },
+    {
+      "name": "المغرب",
+      "time": "16:19"
+    },
+    {
+      "name": "العشاء",
+      "time": "18:00"
+    }
+  ],
+  "positions": [
+    {
+      "time": "07:27",
+      "elevation": -0.83,
+      "hourAngle": -66.5
+    },
+    {
+      "time": "08:11",
+      "elevation": 5.4,
+      "hourAngle": -55.5
+    },
+    {
+      "time": "08:56",
+      "elevation": 11.1,
+      "hourAngle": -44.25
+    },
+    {
+      "time": "09:40",
+      "elevation": 15.5,
+      "hourAngle": -33.25
+    },
+    {
+      "time": "10:24",
+      "elevation": 18.6,
+      "hourAngle": -22.25
+    },
+    {
+      "time": "11:09",
+      "elevation": 20.7,
+      "hourAngle": -11
+    },
+    {
+      "time": "11:53",
+      "elevation": 21.5,
+      "hourAngle": 0
+    },
+    {
+      "time": "12:37",
+      "elevation": 20.7,
+      "hourAngle": 11
+    },
+    {
+      "time": "13:22",
+      "elevation": 18.6,
+      "hourAngle": 22.25
+    },
+    {
+      "time": "14:06",
+      "elevation": 15.5,
+      "hourAngle": 33.25
+    },
+    {
+      "time": "14:50",
+      "elevation": 11.1,
+      "hourAngle": 44.25
+    },
+    {
+      "time": "15:35",
+      "elevation": 5.4,
+      "hourAngle": 55.5
+    },
+    {
+      "time": "16:19",
+      "elevation": -0.83,
+      "hourAngle": 66.5
+    }
+  ]
+}
