@@ -1,41 +1,240 @@
-const $=id=>document.getElementById(id);
-const seconds=s=>{const [h,m,q=0]=s.split(':').map(Number);return h*3600+m*60+q};
-const format=s=>[Math.floor(s/3600),Math.floor(s/60)%60,Math.floor(s)%60].map(x=>String(x).padStart(2,'0')).join(':');
-const svg=(tag,attrs)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));return e};
-let data,live=false;
-function validate(d){
- if(!d||typeof d.city!=='string'||typeof d.source!=='string'||typeof d.demo!=='boolean'||!/^\d{4}-\d{2}-\d{2}$/.test(d.date)||!Array.isArray(d.positions)||d.positions.length<2||!Array.isArray(d.hours)||d.hours.length!==12||!Array.isArray(d.prayers)||!d.prayers.length)throw Error('Invalid dataset');
- const validTime=s=>typeof s==='string'&&/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(s);
- if(!validTime(d.sunrise)||!validTime(d.sunset)||seconds(d.sunrise)>=seconds(d.sunset))throw Error('Invalid daylight');
- for(const [rows,key] of [[d.positions,'time'],[d.hours,'start'],[d.prayers,'time']])if(rows.some((r,i)=>!validTime(r[key])||(i&&seconds(r[key])<=seconds(rows[i-1][key]))))throw Error('Unsorted or invalid times');
- if(d.positions.some(r=>!Number.isFinite(r.elevation)||!Number.isFinite(r.hourAngle)||Math.abs(r.elevation)>90||Math.abs(r.hourAngle)>180)||[...d.hours,...d.prayers].some(r=>typeof r.name!=='string'))throw Error('Invalid records');
- if(seconds(d.positions[0].time)>seconds(d.sunrise)||seconds(d.positions.at(-1).time)<seconds(d.sunset)||d.hours[0].start!==d.sunrise||seconds(d.hours.at(-1).start)>=seconds(d.sunset))throw Error('Incomplete daylight coverage');
- new Intl.DateTimeFormat('en-GB',{timeZone:d.timezone}).format();
- return d;
+const $ = id => document.getElementById(id);
+const slider = $('slider');
+const validTime = value => typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(value);
+
+function seconds(value) {
+  const [hours, minutes, seconds = 0] = value.split(':').map(Number);
+  return hours * 3600 + minutes * 60 + seconds;
 }
-function local(){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:data.timezone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date());const p=Object.fromEntries(parts.map(x=>[x.type,x.value]));return {date:p.year+'-'+p.month+'-'+p.day,time:seconds(p.hour+':'+p.minute+':'+p.second)}}
-function load(d){data=validate(d);live=false;$('place').textContent=d.city+' · '+d.date;$('slider').min=seconds(d.sunrise);$('slider').max=seconds(d.sunset);$('slider').value=seconds(d.hours[3].start);$('slider').step=1;render();}
-function render(){if(!data)return;const now=local();let t=live?now.time:Number($('slider').value);const stale=live&&now.date!==data.date;
- $('notice').textContent=(data.demo?'بيانات توضيحية فقط — ليست مواقيت صلاة معتمدة. ': '')+(stale?'لا توجد بيانات لهذا اليوم. ':'')+(live?'الوقت الحالي':'وضع الاستعراض')+' · '+data.source;
- $('clock').textContent=format(t);if(live)$('slider').value=Math.max(seconds(data.sunrise),Math.min(seconds(data.sunset),t));
- const start=seconds(data.sunrise),end=seconds(data.sunset),day=t>=start&&t<end&&!stale;
- const idx=day?data.hours.findLastIndex(h=>seconds(h.start)<=t):-1;
- $('period').textContent=stale?'البيانات غير متاحة':idx>=0?'وقت '+data.hours[idx].name:t<start?'قبل الشروق':'بعد الغروب';
- $('hour').textContent=idx>=0?'الساعة '+(idx+1)+' من 12':'—';
- const pts=data.positions;const max=Math.max(1,...pts.map(p=>p.elevation));const x=s=>20+300*(s-start)/(end-start),y=e=>146-118*Math.max(0,e)/max;
- const daylight=pts.filter(p=>seconds(p.time)>=start&&seconds(p.time)<=end);
- $('trail').setAttribute('d',daylight.map((p,i)=>(i?'L':'M')+x(seconds(p.time))+' '+y(p.elevation)).join(' '));
- $('marks').replaceChildren(...data.hours.map(h=>svg('circle',{cx:x(seconds(h.start)),cy:146,r:2,fill:'#ddbc7e'})));
- const pos=!stale&&t>=seconds(pts[0].time)&&t<=seconds(pts.at(-1).time)?pts.findLast(p=>seconds(p.time)<=t):null;
- $('angle').textContent=pos?pos.hourAngle.toFixed(2)+'°':'—';$('elevation').textContent=pos?pos.elevation.toFixed(2)+'°':'—';
- $('sun').style.display=pos&&t>=start&&t<=end?'':'none';if(pos){$('sun').setAttribute('cx',x(seconds(pos.time)));$('sun').setAttribute('cy',y(pos.elevation))}
- const next=stale?null:data.prayers.find(p=>seconds(p.time)>t);
- $('next').textContent=next?'صلاة '+next.name:stale?'البيانات غير متاحة':'لا توجد صلاة قادمة في بيانات اليوم';
- $('remaining').textContent=next?next.time+' · متبقي '+format(seconds(next.time)-t):'—';
- $('prayers').replaceChildren(...data.prayers.map(p=>{const e=document.createElement('div');e.className=p===next?'active':'';const a=document.createElement('span'),b=document.createElement('span');a.textContent=p.name;b.textContent=stale?'—':p.time;e.append(a,b);return e}));
- $('hours').replaceChildren(...data.hours.map((h,i)=>{const b=document.createElement('button');b.className=i===idx?'active':'';b.textContent=(i+1)+' · '+h.name+' '+h.start;b.onclick=()=>{live=false;$('slider').value=seconds(h.start);render()};return b}));
+
+function format(time) {
+  return [Math.floor(time / 3600), Math.floor(time / 60) % 60, time % 60]
+    .map(value => String(value).padStart(2, '0')).join(':');
 }
-$('slider').oninput=()=>{live=false;render()};$('live').onclick=()=>{live=true;render()};
-$('import').onchange=async e=>{try{load(JSON.parse(await e.target.files[0].text()))}catch(err){$('notice').textContent='تعذر تحميل البيانات: '+err.message}};
-fetch('./data/demo.json').then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(load).catch(e=>$('notice').textContent='تعذر تحميل البيانات: '+e.message);
-setInterval(()=>{if(live)render()},1000);
+
+let data;
+let live = false;
+
+function prepare(dataset) {
+  if (!dataset || typeof dataset.city !== 'string' || typeof dataset.source !== 'string'
+      || typeof dataset.demo !== 'boolean' || !/^\d{4}-\d{2}-\d{2}$/.test(dataset.date)
+      || typeof dataset.timezone !== 'string'
+      || !Array.isArray(dataset.positions) || dataset.positions.length < 2
+      || !Array.isArray(dataset.hours) || dataset.hours.length !== 12
+      || !Array.isArray(dataset.prayers)) {
+    throw Error('Invalid dataset');
+  }
+
+  if (!validTime(dataset.sunrise) || !validTime(dataset.sunset)) throw Error('Invalid daylight');
+  const sunrise = seconds(dataset.sunrise);
+  const sunset = seconds(dataset.sunset);
+  if (sunrise >= sunset) throw Error('Invalid daylight');
+
+  const positions = dataset.positions.map((row, index) => {
+    const isMidnightBoundary = row?.time === '24:00:00' && index === dataset.positions.length - 1;
+    if ((!validTime(row?.time) && !isMidnightBoundary)
+        || !Number.isFinite(row.elevation) || Math.abs(row.elevation) > 90
+        || !Number.isFinite(row.hourAngle) || Math.abs(row.hourAngle) > 180) {
+      throw Error('Invalid solar position');
+    }
+    return { ...row, at: seconds(row.time) };
+  });
+
+  function prepareSchedule(rows, key) {
+    return rows.map(row => {
+      if (!validTime(row?.[key]) || typeof row.name !== 'string') throw Error('Invalid schedule');
+      return { ...row, at: seconds(row[key]) };
+    });
+  }
+
+  const hours = prepareSchedule(dataset.hours, 'start');
+  const prayers = prepareSchedule(dataset.prayers, 'time');
+  for (const rows of [positions, hours, prayers]) {
+    if (rows.some((row, index) => index > 0 && row.at <= rows[index - 1].at)) {
+      throw Error('Times must be strictly increasing');
+    }
+  }
+
+  if (positions[0].at > sunrise || positions[positions.length - 1].at < sunset
+      || hours[0].at !== sunrise || hours[hours.length - 1].at >= sunset) {
+    throw Error('Incomplete daylight coverage');
+  }
+
+  const clock = new Intl.DateTimeFormat('en-CA', {
+    timeZone: dataset.timezone,
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
+  });
+
+  return { ...dataset, sunrise, sunset, positions, hours, prayers, clock };
+}
+
+function localTime() {
+  const parts = Object.fromEntries(data.clock.formatToParts(new Date()).map(({ type, value }) => [type, value]));
+  return {
+    date: `${parts.year}-${parts.month}-${parts.day}`,
+    at: seconds(`${parts.hour}:${parts.minute}:${parts.second}`),
+  };
+}
+
+function positionAt(time) {
+  const positions = data.positions;
+  let low = 0;
+  let high = positions.length - 1;
+  if (time < positions[low].at || time > positions[high].at) return null;
+
+  while (high - low > 1) {
+    const middle = Math.floor((low + high) / 2);
+    if (positions[middle].at <= time) low = middle;
+    else high = middle;
+  }
+
+  const before = positions[low];
+  const after = positions[high];
+  if (time === before.at) return before;
+  if (time === after.at) return after;
+
+  const fraction = (time - before.at) / (after.at - before.at);
+  // Interpolate through the shortest arc across the midnight ±180° boundary.
+  const delta = (after.hourAngle - before.hourAngle + 540) % 360 - 180;
+  return {
+    elevation: before.elevation + fraction * (after.elevation - before.elevation),
+    hourAngle: (before.hourAngle + fraction * delta + 540) % 360 - 180,
+  };
+}
+
+function plotX(time) {
+  return 20 + 300 * (time - data.sunrise) / (data.sunset - data.sunrise);
+}
+
+function plotY(elevation) {
+  return 146 - 118 * Math.max(0, elevation) / data.peakElevation;
+}
+
+function drawDay() {
+  const { sunrise, sunset, positions, hours } = data;
+  const daylight = positions.filter(row => row.at > sunrise && row.at < sunset);
+  daylight.unshift({ ...positionAt(sunrise), at: sunrise });
+  daylight.push({ ...positionAt(sunset), at: sunset });
+  data.peakElevation = daylight.reduce((peak, row) => Math.max(peak, row.elevation), 1);
+  $('trail').setAttribute('d', daylight.map((row, index) =>
+    `${index ? 'L' : 'M'}${plotX(row.at)} ${plotY(row.elevation)}`).join(' '));
+
+  $('marks').replaceChildren(...hours.map(hour => {
+    const mark = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    mark.setAttribute('cx', plotX(hour.at));
+    mark.setAttribute('cy', 146);
+    mark.setAttribute('r', 2);
+    mark.setAttribute('fill', '#ddbc7e');
+    return mark;
+  }));
+
+  $('hours').replaceChildren(...hours.map((hour, index) => {
+    const button = document.createElement('button');
+    button.textContent = `${index + 1} · ${hour.name} ${hour.start}`;
+    button.onclick = () => {
+      live = false;
+      slider.value = hour.at;
+      render();
+    };
+    return button;
+  }));
+
+  $('prayers').replaceChildren(...data.prayers.map(prayer => {
+    const row = document.createElement('div');
+    const name = document.createElement('span');
+    name.textContent = prayer.name;
+    row.append(name, document.createElement('span'));
+    return row;
+  }));
+}
+
+function load(dataset, followClock = false) {
+  data = prepare(dataset);
+  live = followClock && localTime().date === data.date;
+  $('place').textContent = `${data.city} · ${data.date}`;
+  slider.min = data.sunrise;
+  slider.max = data.sunset;
+  slider.step = 1;
+  slider.value = data.hours[3].at;
+  drawDay();
+  render();
+}
+
+function render() {
+  if (!data) return;
+  const now = localTime();
+  const time = live ? now.at : Number(slider.value);
+  const stale = live && now.date !== data.date;
+  const { demo, sunrise, sunset, hours, prayers } = data;
+  const notice = [
+    demo && 'بيانات توضيحية فقط — ليست مواقيت صلاة معتمدة.',
+    stale && 'لا توجد بيانات لهذا اليوم.',
+    live ? 'الوقت الحالي' : 'وضع الاستعراض',
+    data.source,
+  ].filter(Boolean).join(' · ');
+  if ($('notice').textContent !== notice) $('notice').textContent = notice;
+
+  $('clock').textContent = format(time);
+  if (live) slider.value = Math.max(sunrise, Math.min(sunset, time));
+  const daylight = !stale && time >= sunrise && time <= sunset;
+  const hour = daylight && time < sunset ? hours.filter(row => row.at <= time).length - 1 : -1;
+  $('period').textContent = stale ? 'البيانات غير متاحة'
+    : hour >= 0 ? `وقت ${hours[hour].name}`
+    : time < sunrise ? 'قبل الشروق' : 'بعد الغروب';
+  $('hour').textContent = hour >= 0 ? `الساعة ${hour + 1} من 12` : '—';
+  Array.from($('hours').children).forEach((button, index) => button.classList.toggle('active', index === hour));
+
+  const position = stale ? null : positionAt(time);
+  $('angle').textContent = position ? `${position.hourAngle.toFixed(2)}°` : '—';
+  $('elevation').textContent = position ? `${position.elevation.toFixed(2)}°` : '—';
+  $('sun').style.display = position && daylight ? '' : 'none';
+  if (position && daylight) {
+    $('sun').setAttribute('cx', plotX(time));
+    $('sun').setAttribute('cy', plotY(position.elevation));
+  }
+
+  const next = stale ? undefined : prayers.find(row => row.at > time);
+  if (next) {
+    $('next').textContent = `صلاة ${next.name}`;
+    $('remaining').textContent = `${next.time} · متبقي ${format(next.at - time)}`;
+  } else {
+    $('next').textContent = stale || !prayers.length ? 'مواقيت الصلاة غير متاحة'
+      : 'لا توجد صلاة قادمة في بيانات اليوم';
+    $('remaining').textContent = '—';
+  }
+  Array.from($('prayers').children).forEach((row, index) => {
+    row.classList.toggle('active', prayers[index] === next);
+    row.lastElementChild.textContent = stale ? '—' : prayers[index].time;
+  });
+}
+
+slider.oninput = () => {
+  live = false;
+  render();
+};
+$('live').onclick = () => {
+  live = true;
+  render();
+};
+$('import').onchange = async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    load(JSON.parse(await file.text()));
+  } catch (error) {
+    live = false;
+    $('notice').textContent = `تعذر تحميل البيانات: ${error.message}`;
+  }
+};
+fetch('./data/solar.json').then(response => {
+  if (!response.ok) throw Error(`HTTP ${response.status}`);
+  return response.json();
+}).then(dataset => {
+  if (!data) load(dataset, true);
+}).catch(error => {
+  if (!data) $('notice').textContent = `تعذر تحميل البيانات: ${error.message}`;
+});
+setInterval(() => {
+  if (live) render();
+}, 1000);
