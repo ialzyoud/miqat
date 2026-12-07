@@ -42,3 +42,11 @@ h1{font-size:clamp(2rem,4vw,3.4rem);line-height:1.3;color:var(--gold-bright);mar
  .civil{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.civil .digits{font-size:1.6rem}
  #hours small{font-size:.64rem}.card{min-width:0}.row{gap:7px}
 }
+body.night{background:#081923}.night #sectors,.night #events,.night .summary,.night #hours{display:none}
+#hand{transform-origin:260px 230px}#trajectory[data-playing] #hand{transition:transform .85s linear}
+#night-grid,#night-summary{display:grid;gap:8px;margin-top:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+#night-grid article{border:1px solid var(--border);border-radius:8px;background:var(--bg-card-secondary);padding:9px;font-size:.88rem}
+#night-grid bdi,#night-grid small,#night-summary bdi{display:block}#night-grid .passed{border-color:#746b50}#night-grid .active{border-color:var(--gold-active);color:var(--gold-bright)}#night-grid .prayer-event bdi{color:var(--green-prayer)}
+#night-summary{font-size:.78rem;color:var(--text-secondary)}#night-summary bdi{color:var(--gold-primary)}
+#night-arc text{font:13px system-ui;fill:#edf2f0;text-anchor:middle}progress{width:100%;height:5px;accent-color:var(--green-prayer)}.civil button{margin-top:6px;font-size:.78rem}
+@media(prefers-reduced-motion:reduce){#trajectory[data-playing] #hand{transition:none}}

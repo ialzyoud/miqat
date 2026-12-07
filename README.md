@@ -13,3 +13,9 @@ python3 scripts/download-ottawa-solar.py 2026-12-07 > ottawa-2026-12-07.json
 ```
 
 Replace `data/solar.json` to change the published date. The exporter currently requires a day without a daylight saving time transition.
+
+### Night clock
+
+The night dial runs from observed-site sunset to the following sunrise. Its hand shows elapsed time. Use **استعراض الليل** to explore the stored night and **تشغيل** to advance the clock. The three religious divisions use the interval from scheduled Maghrib to the following Fajr. The schedule is the [AlAdhan Ottawa calendar](https://api.aladhan.com/v1/calendar/2026/12?latitude=45.4215&longitude=-75.6972&method=2&school=0&timezonestring=America%2FToronto), using ISNA twilight angles and standard Asr. The grid leaves twilight, deep darkness, and sahar untimed pending a documented local convention.
+
+`data/night.json` contains the prayer schedule and adjacent JPL observer tables for December 5 and 7 at one-minute cadence. The primary December 6 table retains one-second cadence. All three dates use Ottawa standard time. AlAdhan supplies the outer December 4 sunset and December 8 sunrise. Replacing the primary date requires matching nighttime coverage.
